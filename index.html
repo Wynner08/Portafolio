@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <!-- Esta línea es vital para que funcione en móviles -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Smash Burger | Tu Cafetería Online</title>
+    <style>
+        :root {
+            --primary-red: #c40000;
+            --amazon-blue: #232f3e;
+            --amazon-yellow: #ffd814;
+            --amazon-orange: #f08804;
+            --bg-gray: #e3e6e6;
+            --white: #ffffff;
+            --text-color: #0F1111;
+        }
+
+        * { box-sizing: border-box; font-family: 'Arial', sans-serif; margin: 0; padding: 0; }
+
+        body { background-color: var(--bg-gray); color: var(--text-color); padding-bottom: 50px; }
+
+        /* HEADER & NAV */
+        header {
+            background-color: var(--primary-red);
+            color: var(--white);
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            flex-wrap: wrap; /* Permite que los elementos bajen si no hay espacio */
+        }
+
+        .logo { 
+            font-size: 1.4rem; 
+            font-weight: bold; 
+            font-style: italic; 
+            letter-spacing: -1px; 
+            cursor: pointer; 
+            white-space: nowrap;
+        }
+        
+        .search-bar {
+            flex-grow: 1;
+            margin: 0 15px;
+            display: flex;
+            border-radius: 4px;
+            overflow: hidden;
+            height: 40px;
+        }
+        
+        .search-bar input {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .search-bar button {
+            background-color: var(--amazon-yellow);
+            border: none;
+            padding: 0 15px;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .nav-options { display: flex; gap: 15px; align-items: center; font-size: 0.9rem; }
+        .nav-item { cursor: pointer; display: flex; flex-direction: column; justify-content: center; }
+        .nav-item span:first-child { font-size: 0.7rem; opacity: 0.9; }
+        .nav-item span:last-child { font-weight: bold; font-size: 0.85rem; }
+        
+        .cart-icon { display: flex; align-items: center; gap: 5px; font-weight: bold; cursor: pointer; }
+        .cart-count { color: var(--amazon-yellow); font-size: 1.2rem; }
+
+        /* SUB-NAV (Scrollable on mobile) */
+        .sub-nav {
+            background-color: #a80000;
+            padding: 10px 15px;
+            color: white;
+            font-size: 0.9rem;
+            display: flex;
+            gap: 20px;
+            overflow-x: auto; /* Scroll horizontal en movil */
+            white-space: nowrap; /* Evita que el texto baje de linea */
+            -webkit-overflow-scrolling: touch; /* Suavidad en iOS */
+        }
+        .sub-nav::-webkit-scrollbar { display: none; } /* Ocultar barra scroll */
+        .sub-nav span { cursor: pointer; transition: opacity 0.2s; flex-shrink: 0; }
+
+        /* MAIN CONTENT */
+        .hero {
+            background: linear-gradient(to right, #ff9999, #ffcccc);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .products-grid {
+            display: grid;
+            /* Responsivo automático: crea columnas de minimo 220px, si no cabe, baja */
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 15px;
+            padding: 15px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .product-card {
+            background: var(--white);
+            border: 1px solid #ddd;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .product-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .product-title { font-size: 1rem; font-weight: bold; line-height: 1.3; margin-bottom: 5px; }
+        .product-price { font-size: 1.3rem; font-weight: 500; margin-bottom: 10px; }
+
+        .add-btn {
+            background-color: var(--amazon-yellow);
+            border: 1px solid #fcd200;
+            border-radius: 20px;
+            padding: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%; /* Botón ancho en móviles facilita el toque */
+        }
+        .add-btn:active { background-color: var(--amazon-orange); }
+
+        /* MODALS */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 450px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close-modal { position: absolute; top: 10px; right: 15px; font-size: 1.8rem; cursor: pointer; padding: 5px; }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem;}
+        
+        .action-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--amazon-yellow);
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        /* CAT ANIMATION */
+        #cat-container {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 3000;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+            width: 80%;
+            max-width: 300px;
+        }
+
+        .pixel-cat { width: 120px; image-rendering: pixelated; }
+
+        /* --- MEDIA QUERIES (RESPONSIVIDAD) --- */
+        
+        /* Tablets y Móviles (menos de 768px) */
+        @media (max-width: 768px) {
+            header {
+                padding: 10px;
+                gap: 10px;
+            }
+
+            .search-bar {
+                order: 3; /* Mover la barra de búsqueda abajo del todo en el header */
+                width: 100%;
+                margin: 5px 0 0 0;
+            }
+
+            .logo { flex-grow: 1; } /* Logo toma espacio a la izquierda */
+
+            .nav-options { 
+                gap: 15px; 
+            }
+            
+            .nav-item span:first-child { display: none; } /* Ocultar textos pequeños "Hola..." */
+            
+            /* Ajustar grid para tablets */
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(45%, 1fr));
+            }
+        }
+
+        /* Móviles Pequeños (menos de 480px) */
+        @media (max-width: 480px) {
+            .hero h2 { font-size: 1.2rem; }
+            .hero p { font-size: 0.9rem; }
+            
+            .products-grid {
+                grid-template-columns: 1fr; /* Una sola columna en celulares */
+                padding: 10px;
+            }
+
+            .product-img { height: 200px; } /* Imagen más grande y vistosa */
+            
+            .modal-content { width: 95%; padding: 20px; }
+            
+            /* Botones del menú más grandes para tocar */
+            .sub-nav { padding: 15px; font-size: 1rem; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="logo" onclick="location.reload()">Smash Burger</div>
+        
+        <div class="nav-options">
+            <div class="nav-item" onclick="openLogin()">
+                <span id="user-greeting-small">Hola</span>
+                <span id="user-text-large">Ingresar</span>
+            </div>
+            <div class="nav-item" onclick="openReservations()">
+                <span>Reserva</span>
+                <span>Mesa</span>
+            </div>
+            <div class="cart-icon" onclick="openCart()">
+                🛒 <span class="cart-count" id="cart-count">0</span>
+            </div>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" placeholder="Buscar hamburguesas...">
+            <button>🔍</button>
+        </div>
+    </header>
+
+    <!-- Sub Nav (Scrollable) -->
+    <div class="sub-nav">
+        <span>🍔 Hamburguesas</span>
+        <span>🍟 Papas</span>
+        <span>🥤 Bebidas</span>
+        <span>🍰 Postres</span>
+        <span>🥗 Ensaladas</span>
+        <span>🍗 Alitas</span>
+        <span>🎁 Promociones</span>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="hero">
+        <h2>🎉 10% OFF 1ra Compra</h2>
+        <p>Regístrate y disfruta el descuento.</p>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="products-grid" id="products-container">
+        <!-- JS renderizará los productos aquí -->
+    </div>
+
+    <!-- Modals (Igual que antes) -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('login-modal')">&times;</span>
+            <h2>Cuenta Smash</h2>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="email-input" placeholder="tu@email.com">
+            </div>
+            <div class="form-group">
+                <label>Contraseña</label>
+                <input type="password" placeholder="********">
+            </div>
+            <button class="action-btn" onclick="handleLogin()">Ingresar</button>
+        </div>
+    </div>
+
+    <div id="reservation-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('reservation-modal')">&times;</span>
+            <h2>Reservar Mesa</h2>
+            <div class="form-group">
+                <label>Nombre</label>
+                <input type="text">
+            </div>
+            <div class="form-group">
+                <label>Fecha y Hora</label>
+                <input type="datetime-local">
+            </div>
+            <button class="action-btn" onclick="confirmReservation()">Confirmar</button>
+        </div>
+    </div>
+
+    <div id="cart-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('cart-modal')">&times;</span>
+            <h2>Carrito</h2>
+            <div id="cart-items-container" style="max-height: 200px; overflow-y: auto; margin-bottom: 20px;">
+                <p>Vacío.</p>
+            </div>
+            <div style="text-align: right; font-size: 1.2rem; margin-bottom: 15px;">
+                Total: $<span id="cart-total">0.00</span>
+                <div id="discount-display" style="display:none; color: green; font-size: 0.8rem;">(10% Desc.)</div>
+            </div>
+            <hr>
+            <h3 style="margin-top:10px;">Pago</h3>
+            <div class="form-group"><input type="text" placeholder="N° Tarjeta"></div>
+            <div style="display:flex; gap:10px;">
+                <input type="text" placeholder="MM/YY">
+                <input type="text" placeholder="CVC">
+            </div>
+            <br>
+            <button class="action-btn" onclick="processPayment()">Pagar</button>
+        </div>
+    </div>
+
+    <!-- Cat Easter Egg -->
+    <div id="cat-container">
+        <div class="cat-speech">¡Gracias Miau!</div>
+        <img src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExN3Z0aHZ0aHZ0aHZ0aHZ0aHZ0aHZ0aHZ0aHZ0aHZ0aCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/L3Ew4HjeWj2a3V6p6s/giphy.gif" alt="Pixel Cat" class="pixel-cat">
+        <button onclick="document.getElementById('cat-container').style.display='none'" style="margin-top:10px; padding:8px; width:100%;">Cerrar</button>
+    </div>
+
+    <script>
+        // Datos de productos
+        const products = [
+            { id: 1, name: "Smash Clásica Doble", price: 12.99, img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=500&q=60" },
+            { id: 2, name: "Bacon Cheese Smash", price: 14.50, img: "https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?auto=format&fit=crop&w=500&q=60" },
+            { id: 3, name: "Papas Crujientes", price: 4.99, img: "https://images.unsplash.com/photo-1630384060421-a43b37d259e2?auto=format&fit=crop&w=500&q=60" },
+            { id: 4, name: "Batido Chocolate", price: 5.99, img: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=500&q=60" },
+            { id: 5, name: "Spicy Burger", price: 13.50, img: "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=500&q=60" },
+            { id: 6, name: "Refresco XL", price: 2.50, img: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=500&q=60" },
+        ];
+
+        let cart = [];
+        let isLoggedIn = false;
+        let isFirstPurchase = true;
+        let userName = "";
+
+        window.onload = () => { renderProducts(); };
+
+        function renderProducts() {
+            const container = document.getElementById('products-container');
+            container.innerHTML = products.map(p => `
+                <div class="product-card">
+                    <img src="${p.img}" alt="${p.name}" class="product-img">
+                    <div class="product-title">${p.name}</div>
+                    <div class="product-price">$${p.price.toFixed(2)}</div>
+                    <button class="add-btn" onclick="addToCart(${p.id})">Agregar</button>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            cart.push(product);
+            updateCartUI();
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.innerText = "✔️";
+            setTimeout(() => btn.innerText = originalText, 800);
+        }
+
+        function updateCartUI() {
+            document.getElementById('cart-count').innerText = cart.length;
+        }
+
+        function openCart() {
+            const modal = document.getElementById('cart-modal');
+            const container = document.getElementById('cart-items-container');
+            const totalEl = document.getElementById('cart-total');
+            const discountDiv = document.getElementById('discount-display');
+
+            modal.style.display = 'flex';
+            
+            if (cart.length === 0) {
+                container.innerHTML = "<p>Vacío.</p>";
+                totalEl.innerText = "0.00";
+                return;
+            }
+
+            let total = cart.reduce((sum, item) => sum + item.price, 0);
+            
+            if (isLoggedIn && isFirstPurchase) {
+                total = total * 0.90; 
+                discountDiv.style.display = 'block';
+            } else {
+                discountDiv.style.display = 'none';
+            }
+
+            container.innerHTML = cart.map(item => `
+                <div style="display:flex; justify-content:space-between; margin-bottom:5px; border-bottom:1px solid #eee;">
+                    <span>${item.name}</span>
+                    <span>$${item.price.toFixed(2)}</span>
+                </div>
+            `).join('');
+
+            totalEl.innerText = total.toFixed(2);
+        }
+
+        function processPayment() {
+            if (cart.length === 0) return alert("Carrito vacío");
+            const btn = document.querySelector('#cart-modal .action-btn');
+            btn.innerText = "...";
+            btn.disabled = true;
+
+            setTimeout(() => {
+                closeModal('cart-modal');
+                cart = [];
+                updateCartUI();
+                btn.innerText = "Pagar";
+                btn.disabled = false;
+                if(isLoggedIn) isFirstPurchase = false;
+                showThankYouCat();
+            }, 1500);
+        }
+
+        function showThankYouCat() {
+            document.getElementById('cat-container').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('cat-container').style.display = 'none';
+            }, 6000);
+        }
+
+        function openLogin() {
+            if(!isLoggedIn) document.getElementById('login-modal').style.display = 'flex';
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('email-input').value;
+            if(email) {
+                isLoggedIn = true;
+                userName = email.split('@')[0];
+                document.getElementById('user-text-large').innerText = userName;
+                document.getElementById('user-greeting-small').innerText = "Hola,";
+                closeModal('login-modal');
+                alert("¡Bienvenido! 10% OFF activado.");
+            }
+        }
+
+        function openReservations() {
+            document.getElementById('reservation-modal').style.display = 'flex';
+        }
+
+        function confirmReservation() {
+            closeModal('reservation-modal');
+            alert("✅ Reserva enviada.");
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>
